@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 @Service
-public class UserQueryService {
+public class UserLoginQueryService {
 
     private final UserRepository userRepository;
 

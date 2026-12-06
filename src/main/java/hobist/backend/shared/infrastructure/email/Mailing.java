@@ -23,9 +23,10 @@ public class Mailing {
         message.setSubject(emailArgumentDto.subject());
         message.setText(
                 emailArgumentDto.emailIntroduction()+"\n\n"
-                + emailArgumentDto.emailBody() +"\n" +
-                (emailArgumentDto.link()==null ? " " : emailArgumentDto.link())
-                + "\n\nIf you didn't request this, ignore this email.");
+                +(emailArgumentDto.link()==null ? " " : emailArgumentDto.link())+"\n"+
+                 emailArgumentDto.emailBody()
+                + "\n\nBest regards,\n" +
+                        "The Hobist Team");
 
         mailSender.send(message);
     }

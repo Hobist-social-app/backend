@@ -4,9 +4,13 @@ import hobist.backend.modules.onetimetoken.domain.OneTimeToken;
 import hobist.backend.modules.onetimetoken.domain.enums.TokenType;
 import hobist.backend.modules.onetimetoken.infrastructure.OneTimeTokenRepository;
 import hobist.backend.modules.onetimetoken.infrastructure.TokenProvider;
+import hobist.backend.modules.users.application.query.UserAttributesQueryService;
 import hobist.backend.shared.domain.valueobjects.EntityId;
+import hobist.backend.shared.infrastructure.email.dtos.EmailArgumentDto;
+import hobist.backend.shared.infrastructure.email.events.EmailSendingRequestedEvent;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -15,19 +19,60 @@ import java.time.Instant;
 @Service
 public class OneTimeTokenCreationService {
 
+    private final UserAttributesQueryService userAttributesQueryService;
     private final OneTimeTokenRepository oneTimeTokenRepository;
     private final TokenProvider tokenProvider;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
-    public String createToken(EntityId userId, Instant expiresAt, TokenType tokenType) {
+    public String createToken(String email, Instant expiresAt, TokenType tokenType) {
+
         var rawToken = tokenProvider.generateToken();
         var hash = tokenProvider.hashToken(rawToken);
-        var token = new OneTimeToken(userId, hash, expiresAt, tokenType);
+
+        var identity=userAttributesQueryService.findUserIdentityIdByEmail(email);
+
+        var token = new OneTimeToken(new EntityId(identity.id()), hash, expiresAt, tokenType);
 
         oneTimeTokenRepository.save(token);
 
-        // TODO: event publisher for sending token over mail
+
 
         return rawToken;
+    }
+
+    private void publishEventForSendingTokenOverEmail(String token,
+                                                      String email,
+                                                      String nickname,
+                                                      TokenType tokenType) {
+
+        var introduction="Hi "+ nickname +",\n" +
+                "\n" +
+                "We received a request to reset the password associated with your account.\n"+
+                "To create a new password, please click the button below.";
+
+
+       var body="If you did not request a password reset, you can safely ignore this email." +
+               " Your current password will remain unchanged." ;
+
+
+        eventPublisher.publishEvent(new EmailSendingRequestedEvent(
+                new EmailArgumentDto(
+                       email,
+                       tokenTypeToString(tokenType),
+                        introduction,
+                        body,
+                        ""// TODO: add link
+                )
+        ));
+
+    }
+
+    private String tokenTypeToString(TokenType tokenType) {
+
+        return switch(tokenType) {
+            case TokenType.PASSWORD_RESET -> "Hobist account password reset";
+            case TokenType.EMAIL_VERIFICATION-> "Hobist account email verification";
+        };
     }
 }

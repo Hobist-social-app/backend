@@ -5,7 +5,7 @@ import hobist.backend.modules.authentication.infrastructure.security.dtos.DataFo
 import hobist.backend.modules.authentication.presentation.dtos.login.LoginRequestDto;
 import hobist.backend.modules.authentication.presentation.dtos.login.LoginResponseDto;
 import hobist.backend.modules.users.application.dtos.LoginUserDto;
-import hobist.backend.modules.users.application.query.UserQueryService;
+import hobist.backend.modules.users.application.query.UserLoginQueryService;
 import hobist.backend.shared.domain.exceptions.InvalidArgumentException;
 import hobist.backend.shared.domain.exceptions.ResourceNotFoundException;
 import jakarta.validation.Valid;
@@ -21,7 +21,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class LoginService {
 
-    private final UserQueryService userQueryService;
+    private final UserLoginQueryService userLoginQueryService;
     private final AbstractValidatingPasswordEncoder passwordEncoder;
     private final TokenBasedAuthenticationService<DataForTokenDto> authenticationService;
 
@@ -33,7 +33,7 @@ public class LoginService {
 
         LoginUserDto userDto;
         try {
-            userDto = userQueryService.findByEmailOrNickname(dto.identifier());
+            userDto = userLoginQueryService.findByEmailOrNickname(dto.identifier());
         } catch (ResourceNotFoundException ex) {
             throw new BadCredentialsException("Invalid credentials");
         }
