@@ -17,6 +17,7 @@ import java.util.function.Function;
 
 import static io.jsonwebtoken.Jwts.claims;
 
+// TODO: this class could be optimized by creating signing key in constructor!
 @Service
 public class JwtService implements TokenBasedAuthenticationService<DataForTokenDto> {
 
