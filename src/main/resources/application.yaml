@@ -4,10 +4,10 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    properties:
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
-    mail:
+    properties:
+      mail:
         smtp:
           auth: true
           starttls:

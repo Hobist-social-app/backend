@@ -14,12 +14,14 @@ import org.springframework.cache.annotation.CachePut;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.AbstractValidatingPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.time.Instant;
 
 
 @RequiredArgsConstructor
 @Service
+@Validated
 public class UserCreationService {
 
     private final UserRepository userRepository;
