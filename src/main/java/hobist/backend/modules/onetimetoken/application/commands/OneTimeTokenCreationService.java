@@ -36,8 +36,6 @@ public class OneTimeTokenCreationService {
 
         oneTimeTokenRepository.save(token);
 
-
-
         return rawToken;
     }
 
@@ -59,16 +57,16 @@ public class OneTimeTokenCreationService {
         eventPublisher.publishEvent(new EmailSendingRequestedEvent(
                 new EmailArgumentDto(
                        email,
-                       tokenTypeToString(tokenType),
+                       tokenTypeToMessage(tokenType),
                         introduction,
                         body,
-                        ""// TODO: add link
+                        "test"// TODO: add link
                 )
         ));
 
     }
 
-    private String tokenTypeToString(TokenType tokenType) {
+    private String tokenTypeToMessage(TokenType tokenType) {
 
         return switch(tokenType) {
             case TokenType.PASSWORD_RESET -> "Hobist account password reset";

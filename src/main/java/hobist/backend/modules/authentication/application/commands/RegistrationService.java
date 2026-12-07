@@ -9,9 +9,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 @RequiredArgsConstructor
 @Service
+@Validated
 public class RegistrationService {
 
     private final UserCreationService userCreationService;

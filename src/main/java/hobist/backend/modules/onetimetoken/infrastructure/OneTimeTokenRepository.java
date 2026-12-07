@@ -14,6 +14,4 @@ public interface OneTimeTokenRepository extends JpaRepository<OneTimeToken, Enti
     // Call inside a transaction and consume before committing to prevent concurrent reuse.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<OneTimeToken> findByHashAndTokenType(String hash, TokenType tokenType);
-
-    List<OneTimeToken> findByUserId(EntityId userId);
 }

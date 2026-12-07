@@ -14,11 +14,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.AbstractValidatingPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Validated
 public class LoginService {
 
     private final UserLoginQueryService userLoginQueryService;
