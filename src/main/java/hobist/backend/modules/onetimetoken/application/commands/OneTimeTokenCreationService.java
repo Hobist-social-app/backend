@@ -38,39 +38,48 @@ public class OneTimeTokenCreationService {
 
         return rawToken;
     }
-
     private void publishEventForSendingTokenOverEmail(String token,
                                                       String email,
                                                       String nickname,
                                                       TokenType tokenType) {
 
         var introduction="Hi "+ nickname +",\n" +
-                "\n" +
-                "We received a request to reset the password associated with your account.\n"+
-                "To create a new password, please click the button below.";
-
-
-       var body="If you did not request a password reset, you can safely ignore this email." +
-               " Your current password will remain unchanged." ;
+                "\n" + messageIntroductionForTokenType(tokenType);
 
 
         eventPublisher.publishEvent(new EmailSendingRequestedEvent(
                 new EmailArgumentDto(
                        email,
-                       tokenTypeToMessage(tokenType),
-                        introduction,
-                        body,
-                        "test"// TODO: add link
+                       subjectForTokenType(tokenType),
+                       introduction,
+                       messageBodyForTokenType(tokenType),
+                        "test "+token+" "// TODO: add link
                 )
         ));
-
     }
 
-    private String tokenTypeToMessage(TokenType tokenType) {
+    private String subjectForTokenType(TokenType tokenType) {
 
         return switch(tokenType) {
             case TokenType.PASSWORD_RESET -> "Hobist account password reset";
             case TokenType.EMAIL_VERIFICATION-> "Hobist account email verification";
+        };
+    }
+
+    private String messageIntroductionForTokenType(TokenType tokenType) {
+
+        return switch(tokenType) {
+           case  TokenType.PASSWORD_RESET ->  "We received a request to reset the password associated with your account.\n"+
+                "To create a new password, please click the button below.";
+            case TokenType.EMAIL_VERIFICATION -> "Thank you for joining our platform. To continue with your account set up please click the button below.";
+       };
+    }
+
+    private String messageBodyForTokenType(TokenType tokenType) {
+        return switch(tokenType) {
+            case TokenType.PASSWORD_RESET -> "If you did not request a password reset, you can safely ignore this email." +
+               " Your current password will remain unchanged.";
+            case TokenType.EMAIL_VERIFICATION -> "";
         };
     }
 }
