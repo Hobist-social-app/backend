@@ -10,13 +10,18 @@ import hobist.backend.shared.infrastructure.email.dtos.EmailArgumentDto;
 import hobist.backend.shared.infrastructure.email.events.EmailSendingRequestedEvent;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.sql.SQLException;
 import java.time.Instant;
 
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class OneTimeTokenCreationService {
 
     private final UserAttributesQueryService userAttributesQueryService;
@@ -24,24 +29,57 @@ public class OneTimeTokenCreationService {
     private final TokenProvider tokenProvider;
     private final ApplicationEventPublisher eventPublisher;
 
+    @Value("${frontend.address}")
+    private String frontendAddress;
+
+    @Value("${frontend.passwordresetlink}")
+    private String passwordResetLink;
+
     @Transactional
-    public String createToken(String email, Instant expiresAt, TokenType tokenType) {
+    public String createToken(String email, Instant expiresAt, TokenType tokenType) throws Exception {
 
-        var rawToken = tokenProvider.generateToken();
-        var hash = tokenProvider.hashToken(rawToken);
+       String rawToken=" ";//this is added because of loop.
 
-        var identity=userAttributesQueryService.findUserIdentityIdByEmail(email);
+       var numberOfLoopsBeforeAmountStartsToBeSuspicious=5;
+       int i;
 
-        var token = new OneTimeToken(new EntityId(identity.id()), hash, expiresAt, tokenType);
+        for( i=0; i<numberOfLoopsBeforeAmountStartsToBeSuspicious;i++) {
 
-        oneTimeTokenRepository.save(token);
+           rawToken = tokenProvider.generateToken();
+           var hash = tokenProvider.hashToken(rawToken);
+
+           var identity = userAttributesQueryService.findUserIdentityIdByEmail(email);
+
+           var token = new OneTimeToken(new EntityId(identity.id()), hash, expiresAt, tokenType);
+
+           try {
+               oneTimeTokenRepository.save(token);
+           }
+           catch (DataIntegrityViolationException ex) {
+              if(isUniqueConstraint(ex))
+                 continue;
+              else{
+                  throw ex;
+              }
+           }
+
+           break;
+       }
+
+        if (i==numberOfLoopsBeforeAmountStartsToBeSuspicious) {
+            throw new Exception("Backend couldn't generate unique hash");
+        }
 
         return rawToken;
     }
-    private void publishEventForSendingTokenOverEmail(String token,
+    public void publishEventForSendingTokenOverEmail(String token,
                                                       String email,
                                                       String nickname,
                                                       TokenType tokenType) {
+
+        if (nickname.isEmpty()){
+            nickname="";
+        }
 
         var introduction="Hi "+ nickname +",\n" +
                 "\n" + messageIntroductionForTokenType(tokenType);
@@ -53,7 +91,7 @@ public class OneTimeTokenCreationService {
                        subjectForTokenType(tokenType),
                        introduction,
                        messageBodyForTokenType(tokenType),
-                        "test "+token+" "// TODO: add link
+                        frontendAddress+passwordResetLink+"?token="+token
                 )
         ));
     }
@@ -81,5 +119,14 @@ public class OneTimeTokenCreationService {
                " Your current password will remain unchanged.";
             case TokenType.EMAIL_VERIFICATION -> "";
         };
+    }
+
+    private boolean isUniqueConstraint(DataIntegrityViolationException ex) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sqlException && "23505".equals(sqlException.getSQLState())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

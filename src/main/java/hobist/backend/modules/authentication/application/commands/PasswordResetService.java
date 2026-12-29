@@ -1,0 +1,36 @@
+package hobist.backend.modules.authentication.application.commands;
+
+import hobist.backend.modules.onetimetoken.application.commands.OneTimeTokenCreationService;
+import hobist.backend.modules.onetimetoken.domain.enums.TokenType;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.time.Instant;
+
+@Service
+@Validated
+@RequiredArgsConstructor
+public class PasswordResetService {
+
+    private final OneTimeTokenCreationService oneTimeTokenCreationService;
+
+    @Value("${onetimetoken.expiration}")
+    private long tokenExpirationSeconds;
+
+    public void requestReset(@NotBlank @Email String email) throws Exception {
+        Instant expiresAt = Instant.now().plusSeconds(tokenExpirationSeconds);
+
+        // TODO: add email look up
+
+        var token=oneTimeTokenCreationService.createToken(email, expiresAt, TokenType.PASSWORD_RESET);
+
+       oneTimeTokenCreationService.publishEventForSendingTokenOverEmail(token, email, null, TokenType.PASSWORD_RESET);
+    }
+
+    public void ResetPassword(){}
+
+}

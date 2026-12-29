@@ -4,6 +4,7 @@ import hobist.backend.modules.onetimetoken.domain.enums.TokenType;
 import hobist.backend.modules.onetimetoken.infrastructure.OneTimeTokenRepository;
 import hobist.backend.modules.onetimetoken.infrastructure.TokenProvider;
 import hobist.backend.shared.domain.exceptions.InvalidArgumentException;
+import hobist.backend.shared.domain.exceptions.ResourceNotFoundException;
 import hobist.backend.shared.domain.valueobjects.EntityId;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -17,26 +18,16 @@ import org.springframework.validation.annotation.Validated;
 @Service
 @Validated
 public class OneTimeTokenFetchingService {
-
     private final OneTimeTokenRepository oneTimeTokenRepository;
     private final TokenProvider tokenProvider;
 
     @Transactional
-    public boolean fetchToken(@NotBlank String rawToken,@NotNull TokenType expectedType) {// remove tokentype from this logic???
+    public void fetchTokenAndConsume(@NotBlank String rawToken,@NotNull TokenType expectedType) {
 
         var hash = tokenProvider.hashToken(rawToken);
-        var tokens = oneTimeTokenRepository.findByHashAndTokenType(hash, expectedType);
-        if (tokens.size() != 1) {
-            return false;
-        }
+        var token = oneTimeTokenRepository.findByHashAndTokenType(hash, expectedType)
+                .orElseThrow(() -> new ResourceNotFoundException("Token not found"));
 
-        var token = tokens.getFirst();
-        try {
-            token.consume(expectedUserId, expectedType);
-        } catch (InvalidArgumentException exception) {
-            return false;
-        }
-
-        return true;
+       token.consume(expectedType);
     }
 }

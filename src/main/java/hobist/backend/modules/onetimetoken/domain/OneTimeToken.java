@@ -58,10 +58,10 @@ public class OneTimeToken {
         this.expiresAt = expiresAt;
     }
 
-    public void ensureUsable(EntityId expectedUserId, TokenType expectedType, Instant now) {
+    public void ensureUsable( TokenType expectedType, Instant now) {
         Objects.requireNonNull(now, "Current time is required.");
-        if (!userId.equals(expectedUserId) || tokenType != expectedType) {
-            throw new InvalidArgumentException("Token does not match the user or purpose.");
+        if ( tokenType != expectedType) {
+            throw new InvalidArgumentException("Token does not match the purpose.");
         }
         if (usedAt != null) {
             throw new  InvalidArgumentException("Token has already been used.");
@@ -71,9 +71,9 @@ public class OneTimeToken {
         }
     }
 
-    public void consume(EntityId expectedUserId, TokenType expectedType) {
+    public void consume(TokenType expectedType) {
         Instant now = Instant.now();
-        ensureUsable(expectedUserId, expectedType, now);
+        ensureUsable(expectedType, now);
         this.usedAt = now;
     }
 }

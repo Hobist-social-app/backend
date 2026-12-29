@@ -8,10 +8,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface OneTimeTokenRepository extends JpaRepository<OneTimeToken, EntityId> {
 
     // Call inside a transaction and consume before committing to prevent concurrent reuse.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    List<OneTimeToken> findByHashAndTokenType(String hash, TokenType tokenType);
+    Optional<OneTimeToken> findByHashAndTokenType(String hash, TokenType tokenType);
 }

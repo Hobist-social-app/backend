@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login").permitAll()
                         .requestMatchers("/signup").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/password-reset/request").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
