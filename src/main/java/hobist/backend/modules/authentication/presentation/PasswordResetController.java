@@ -20,11 +20,9 @@ public class PasswordResetController {
 
     @PostMapping("/request")
     public ResponseEntity<Void> requestReset(@Valid @RequestBody PasswordResetRequestDto request) throws Exception {
-        try {
-            passwordResetService.requestReset(request.email());
-        } catch (ResourceNotFoundException ignored) {
-            // Return the same response for unregistered email addresses.
-        }
+
+        passwordResetService.requestReset(request.email());
+
         return ResponseEntity.accepted().build();
     }
 }

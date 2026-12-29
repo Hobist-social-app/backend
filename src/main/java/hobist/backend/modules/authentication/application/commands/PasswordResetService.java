@@ -2,6 +2,8 @@ package hobist.backend.modules.authentication.application.commands;
 
 import hobist.backend.modules.onetimetoken.application.commands.OneTimeTokenCreationService;
 import hobist.backend.modules.onetimetoken.domain.enums.TokenType;
+import hobist.backend.modules.users.application.query.UserAttributesQueryService;
+import hobist.backend.shared.domain.exceptions.ResourceNotFoundException;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -17,14 +19,17 @@ import java.time.Instant;
 public class PasswordResetService {
 
     private final OneTimeTokenCreationService oneTimeTokenCreationService;
+    private final UserAttributesQueryService userAttributesQueryService;
 
     @Value("${onetimetoken.expiration}")
     private long tokenExpirationSeconds;
 
-    public void requestReset(@NotBlank @Email String email) throws Exception {
+    public void requestReset(@NotBlank @Email String email) throws Exception, ResourceNotFoundException {
         Instant expiresAt = Instant.now().plusSeconds(tokenExpirationSeconds);
 
-        // TODO: add email look up
+        if(!userAttributesQueryService.existsByEmail(email)){
+            throw new ResourceNotFoundException("Email not found");
+        }
 
         var token=oneTimeTokenCreationService.createToken(email, expiresAt, TokenType.PASSWORD_RESET);
 

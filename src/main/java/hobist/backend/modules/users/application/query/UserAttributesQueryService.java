@@ -21,6 +21,11 @@ public class UserAttributesQueryService {
 
     private final UserRepository userRepository;
 
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(@NotBlank String email) {
+        return userRepository.existsByEmail(new Email(email));
+    }
+
     @Cacheable(value="userEmail", key="#userId")
     @Transactional(readOnly = true)
     public String findEmailByUserId(@NotNull EntityId userId) {

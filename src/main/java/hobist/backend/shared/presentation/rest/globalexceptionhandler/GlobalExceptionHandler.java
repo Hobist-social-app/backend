@@ -1,6 +1,7 @@
 package hobist.backend.shared.presentation.rest.globalexceptionhandler;
 
 import hobist.backend.shared.domain.exceptions.InvalidArgumentException;
+import hobist.backend.shared.domain.exceptions.ResourceNotFoundException;
 import hobist.backend.shared.presentation.rest.globalexceptionhandler.handlerhelperclasses.DataIntegrityViolationExceptionHelperClass;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.NotImplementedException;
@@ -31,6 +32,16 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<String> handleResourceNotFoundException(InvalidArgumentException ex) {
+
+        log.error("Unexpected error while processing request", ex);
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
                 .body(ex.getMessage());
     }
 
