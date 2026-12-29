@@ -2,7 +2,6 @@ package hobist.backend.modules.authentication.presentation;
 
 import hobist.backend.modules.authentication.application.commands.PasswordResetService;
 import hobist.backend.modules.authentication.presentation.dtos.passwordreset.PasswordResetRequestDto;
-import hobist.backend.shared.domain.exceptions.ResourceNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

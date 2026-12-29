@@ -77,7 +77,7 @@ public class OneTimeTokenCreationService {
                                                       String nickname,
                                                       TokenType tokenType) {
 
-        if (nickname.isEmpty()){
+        if (nickname==null){
             nickname="";
         }
 

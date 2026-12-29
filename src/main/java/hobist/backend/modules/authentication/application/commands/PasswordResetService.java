@@ -7,6 +7,7 @@ import hobist.backend.shared.domain.exceptions.ResourceNotFoundException;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -36,6 +37,8 @@ public class PasswordResetService {
        oneTimeTokenCreationService.publishEventForSendingTokenOverEmail(token, email, null, TokenType.PASSWORD_RESET);
     }
 
-    public void ResetPassword(){}
+    public void ResetPassword(){
+        throw new NotImplementedException();
+    }
 
 }
