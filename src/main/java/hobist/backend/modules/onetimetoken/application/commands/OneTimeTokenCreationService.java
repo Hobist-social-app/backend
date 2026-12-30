@@ -54,7 +54,19 @@ public class OneTimeTokenCreationService {
     }
 
     @Transactional
+    public void issueTokenByEmail(@NotNull EntityId userId, @NotBlank @Email String email,
+                                  String nickname, @NotNull TokenType tokenType) throws Exception {
+        String token = createToken(userId, tokenType);
+        publishEventForSendingTokenOverEmail(token, email, nickname, tokenType);
+    }
+
+    @Transactional
     public String createToken(String email, TokenType tokenType) throws Exception {
+        var identity = userAttributesQueryService.findUserIdentityIdByEmail(email);
+        return createToken(new EntityId(identity.id()), tokenType);
+    }
+
+    private String createToken(EntityId userId, TokenType tokenType) throws Exception {
         Instant expiresAt = Instant.now().plusSeconds(tokenExpirationSeconds);
 
        String rawToken=" ";//this is added because of loop.
@@ -67,9 +79,7 @@ public class OneTimeTokenCreationService {
            rawToken = tokenProvider.generateToken();
            var hash = tokenProvider.hashToken(rawToken);
 
-           var identity = userAttributesQueryService.findUserIdentityIdByEmail(email);
-
-           var token = new OneTimeToken(new EntityId(identity.id()), hash, expiresAt, tokenType);
+           var token = new OneTimeToken(userId, hash, expiresAt, tokenType);
 
            try {
                oneTimeTokenRepository.save(token);

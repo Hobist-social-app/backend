@@ -18,7 +18,7 @@ public class CacheConfig {
                         .build())
                 .build();
 
-        return builder -> builder.cacheDefaults(builder.cacheDefaults()
+        return builder -> builder.transactionAware().cacheDefaults(builder.cacheDefaults()
                 .serializeValuesWith(SerializationPair.fromSerializer(serializer)));
     }
 }

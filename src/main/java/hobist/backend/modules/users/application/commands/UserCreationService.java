@@ -10,7 +10,7 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.AbstractValidatingPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,6 +29,7 @@ public class UserCreationService {
     private final AbstractValidatingPasswordEncoder passwordEncoder;
 
     @Transactional
+    @CacheEvict(value = "userId", key = "#result.email()")
     public UserSignUpServiceResponseDto signUp(@Valid @NotNull SignUpRequestDto dto) throws InvalidArgumentException {
 
 

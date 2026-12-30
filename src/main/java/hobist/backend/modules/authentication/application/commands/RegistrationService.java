@@ -7,6 +7,7 @@ import hobist.backend.modules.onetimetoken.domain.enums.TokenType;
 import hobist.backend.modules.users.application.dtos.SignUpRequestDto;
 import hobist.backend.modules.authentication.presentation.dtos.signup.SignUpResponseDto;
 import hobist.backend.modules.users.application.commands.UserCreationService;
+import hobist.backend.shared.domain.valueobjects.EntityId;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -29,7 +30,8 @@ public class RegistrationService {
 
         var serviceResponse= userCreationService.signUp(dto);
 
-        oneTimeTokenCreationService.issueTokenByEmail(serviceResponse.email(),serviceResponse.nickname(), TokenType.EMAIL_VERIFICATION);
+        oneTimeTokenCreationService.issueTokenByEmail(new EntityId(serviceResponse.id()),
+                serviceResponse.email(), serviceResponse.nickname(), TokenType.EMAIL_VERIFICATION);
 
         var dataForTokenDto = mapper.toDataForTokenDto(serviceResponse);
 
