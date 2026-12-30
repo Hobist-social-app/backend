@@ -96,7 +96,7 @@ public class User {
    public void EnsureAccountIsActive() throws UserBannedException, UserDeletedException,NotImplementedException, IllegalStateException{
 
       if(!this.emailVerified){
-         throw new EmailNotVerifiedException("Email not verified");
+         throw new EmailNotVerifiedException("Email not verified!",this.getEmail().email());
       }
 
       switch (stateOfAccount){

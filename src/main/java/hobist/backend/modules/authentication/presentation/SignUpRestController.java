@@ -22,12 +22,14 @@ public class SignUpRestController {
     private final RegistrationService registrationService;
 
     @PostMapping
-    public ResponseEntity<SignUpResponseDto> signUp(@Valid @RequestBody SignUpRequestDto dto) {
+    public ResponseEntity<SignUpResponseDto> signUp(@Valid @RequestBody SignUpRequestDto dto)throws  Exception {
 
        var response= registrationService.singUp(dto);
 
        return ResponseEntity
                .status(HttpStatus.CREATED)
-               .body(response);
+               //.body(response); For now there will be no jwt authentication on singup (only on log in)
+               .build();
+
     }
 }

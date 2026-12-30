@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.sql.SQLException;
 import java.time.Instant;
@@ -30,7 +31,7 @@ public class OneTimeTokenCreationServiceUnitTest {
 
     private final String email = "user@example.com";
     private final UUID userId = UUID.randomUUID();
-    private final Instant expiresAt = Instant.now().plusSeconds(3600);
+    private static final long TOKEN_LIFETIME_SECONDS = 3600;
     private final TokenType tokenType = TokenType.PASSWORD_RESET;
 
     @Mock
@@ -46,6 +47,7 @@ public class OneTimeTokenCreationServiceUnitTest {
 
     @BeforeEach
     void setUp() {
+        ReflectionTestUtils.setField(service, "tokenExpirationSeconds", TOKEN_LIFETIME_SECONDS);
         when(userAttributesQueryService.findUserIdentityIdByEmail(email))
                 .thenReturn(new UserIdentityServiceDto(userId, "nickname", email));
         when(tokenProvider.generateToken()).thenReturn("first-token", "second-token");
@@ -55,7 +57,8 @@ public class OneTimeTokenCreationServiceUnitTest {
 
     @Test
     void shouldSaveTokenHashAndReturnRawToken() throws Exception {
-        var rawToken = service.createToken(email, expiresAt, tokenType);
+        Instant earliestExpiry = Instant.now().plusSeconds(TOKEN_LIFETIME_SECONDS);
+        var rawToken = service.createToken(email, tokenType);
 
         var captor = ArgumentCaptor.forClass(OneTimeToken.class);
         verify(repository).save(captor.capture());
@@ -63,7 +66,7 @@ public class OneTimeTokenCreationServiceUnitTest {
         assertThat(rawToken).isEqualTo("first-token");
         assertThat(savedToken.getHash()).isEqualTo("hash-first-token");
         assertThat(savedToken.getUserId().id()).isEqualTo(userId);
-        assertThat(savedToken.getExpiresAt()).isEqualTo(expiresAt);
+        assertThat(savedToken.getExpiresAt()).isBetween(earliestExpiry, Instant.now().plusSeconds(TOKEN_LIFETIME_SECONDS));
         assertThat(savedToken.getTokenType()).isEqualTo(tokenType);
     }
 
@@ -73,7 +76,7 @@ public class OneTimeTokenCreationServiceUnitTest {
                 .thenThrow(constraintViolation("23505"))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        var rawToken = service.createToken(email, expiresAt, tokenType);
+        var rawToken = service.createToken(email, tokenType);
 
         var captor = ArgumentCaptor.forClass(OneTimeToken.class);
         verify(repository, times(2)).save(captor.capture());
@@ -86,7 +89,7 @@ public class OneTimeTokenCreationServiceUnitTest {
     void shouldThrowAfterFiveUniqueConstraintViolations() {
         when(repository.save(any(OneTimeToken.class))).thenThrow(constraintViolation("23505"));
 
-        assertThatThrownBy(() -> service.createToken(email, expiresAt, tokenType))
+        assertThatThrownBy(() -> service.createToken(email, tokenType))
                 .isInstanceOf(Exception.class)
                 .hasMessage("Backend couldn't generate unique hash");
 
@@ -99,7 +102,7 @@ public class OneTimeTokenCreationServiceUnitTest {
         var failure = constraintViolation("23503");
         when(repository.save(any(OneTimeToken.class))).thenThrow(failure);
 
-        assertThatThrownBy(() -> service.createToken(email, expiresAt, tokenType))
+        assertThatThrownBy(() -> service.createToken(email, tokenType))
                 .isSameAs(failure);
 
         verify(tokenProvider).generateToken();

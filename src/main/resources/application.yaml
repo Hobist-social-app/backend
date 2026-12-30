@@ -39,7 +39,8 @@ jwt:
 
 frontend:
   address: ${FRONTEND_ADDRESS}
-  passwordresetlink: "/password-reset"
+  password-reset-link: "/password-reset"
+  email-verification-link: "/email-verification"
 
 onetimetoken:
   expiration: 900

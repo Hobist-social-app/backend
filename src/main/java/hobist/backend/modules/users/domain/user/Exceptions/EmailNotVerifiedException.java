@@ -5,7 +5,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 @ResponseStatus(HttpStatus.FORBIDDEN)
 public class EmailNotVerifiedException extends RuntimeException {
-    public EmailNotVerifiedException(String message) {
+
+    public String email;
+
+    public EmailNotVerifiedException(String message, String email) {
         super(message);
+        this.email = email;
     }
 }

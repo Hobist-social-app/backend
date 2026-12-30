@@ -9,18 +9,23 @@ import hobist.backend.shared.domain.valueobjects.EntityId;
 import hobist.backend.shared.infrastructure.email.dtos.EmailArgumentDto;
 import hobist.backend.shared.infrastructure.email.events.EmailSendingRequestedEvent;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.sql.SQLException;
 import java.time.Instant;
 
 @RequiredArgsConstructor
 @Service
+@Validated
 @Slf4j
 public class OneTimeTokenCreationService {
 
@@ -29,14 +34,28 @@ public class OneTimeTokenCreationService {
     private final TokenProvider tokenProvider;
     private final ApplicationEventPublisher eventPublisher;
 
+    @Value("${onetimetoken.expiration}")
+    private long tokenExpirationSeconds;
+
     @Value("${frontend.address}")
     private String frontendAddress;
 
-    @Value("${frontend.passwordresetlink}")
+    @Value("${frontend.password-reset-link}")
     private String passwordResetLink;
 
+    @Value("${frontend.email-verification-link}")
+    private String emailVerificationLink;
+
     @Transactional
-    public String createToken(String email, Instant expiresAt, TokenType tokenType) throws Exception {
+    public void issueTokenByEmail(@NotBlank @Email String email, String nickname,
+                                  @NotNull TokenType tokenType) throws Exception {
+        String token = createToken(email, tokenType);
+        publishEventForSendingTokenOverEmail(token, email, nickname, tokenType);
+    }
+
+    @Transactional
+    public String createToken(String email, TokenType tokenType) throws Exception {
+        Instant expiresAt = Instant.now().plusSeconds(tokenExpirationSeconds);
 
        String rawToken=" ";//this is added because of loop.
 
@@ -72,10 +91,16 @@ public class OneTimeTokenCreationService {
 
         return rawToken;
     }
+
+
     public void publishEventForSendingTokenOverEmail(String token,
                                                       String email,
                                                       String nickname,
                                                       TokenType tokenType) {
+
+        String subject = subjectForTokenType(tokenType);
+        String body = messageBodyForTokenType(tokenType);
+        String link = linkForTokenType(tokenType, token);
 
         if (nickname==null){
             nickname="";
@@ -87,11 +112,11 @@ public class OneTimeTokenCreationService {
 
         eventPublisher.publishEvent(new EmailSendingRequestedEvent(
                 new EmailArgumentDto(
-                       email,
-                       subjectForTokenType(tokenType),
-                       introduction,
-                       messageBodyForTokenType(tokenType),
-                        frontendAddress+passwordResetLink+"?token="+token
+                        email,
+                        subject,
+                        introduction,
+                        body,
+                        link
                 )
         ));
     }
@@ -117,8 +142,16 @@ public class OneTimeTokenCreationService {
         return switch(tokenType) {
             case TokenType.PASSWORD_RESET -> "If you did not request a password reset, you can safely ignore this email." +
                " Your current password will remain unchanged.";
-            case TokenType.EMAIL_VERIFICATION -> "";
+            case TokenType.EMAIL_VERIFICATION -> "If you did not sign up for Hobist, you can safely ignore this email.";
         };
+    }
+
+    private String linkForTokenType(TokenType tokenType, String token) {
+        String path = switch (tokenType) {
+            case PASSWORD_RESET -> passwordResetLink;
+            case EMAIL_VERIFICATION -> emailVerificationLink;
+        };
+        return frontendAddress + path + "?token=" + token;
     }
 
     private boolean isUniqueConstraint(DataIntegrityViolationException ex) {
