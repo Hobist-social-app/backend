@@ -93,6 +93,11 @@ public class User {
       this.emailVerified=false;
    }
 
+   public void markEmailVerified() {
+      refreshUpdatedAtAttribute();
+      this.emailVerified = true;
+   }
+
    public void EnsureAccountIsActive() throws UserBannedException, UserDeletedException,NotImplementedException, IllegalStateException{
 
       if(!this.emailVerified){

@@ -1,4 +1,4 @@
-package hobist.backend.modules.users.application.commands.signup;
+package hobist.backend.modules.users.application.commands;
 
 import hobist.backend.modules.users.application.dtos.UserSignUpServiceResponseDto;
 import hobist.backend.modules.users.domain.user.User;

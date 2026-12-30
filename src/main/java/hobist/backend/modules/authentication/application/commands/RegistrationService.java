@@ -6,7 +6,7 @@ import hobist.backend.modules.onetimetoken.application.commands.OneTimeTokenCrea
 import hobist.backend.modules.onetimetoken.domain.enums.TokenType;
 import hobist.backend.modules.users.application.dtos.SignUpRequestDto;
 import hobist.backend.modules.authentication.presentation.dtos.signup.SignUpResponseDto;
-import hobist.backend.modules.users.application.commands.signup.UserCreationService;
+import hobist.backend.modules.users.application.commands.UserCreationService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
