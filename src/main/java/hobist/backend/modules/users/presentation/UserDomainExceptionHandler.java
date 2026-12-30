@@ -1,5 +1,6 @@
 package hobist.backend.modules.users.presentation;
 
+import hobist.backend.modules.users.domain.user.Exceptions.EmailNotVerifiedException;
 import hobist.backend.modules.users.domain.user.Exceptions.UserBannedException;
 import hobist.backend.modules.users.domain.user.Exceptions.UserDeletedException;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +20,8 @@ public class UserDomainExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
-                .body(ex.getMessage());
+                .build();
+
     }
 
     @ExceptionHandler(UserDeletedException.class)
@@ -29,8 +31,18 @@ public class UserDomainExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
-                .body(ex.getMessage());
+                .build();
+
     }
 
+    @ExceptionHandler(EmailNotVerifiedException.class)
+    public ResponseEntity<String> handleEmailNotVerifiedException(EmailNotVerifiedException ex) {
+
+        log.error("Unexpected error while processing request", ex);
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .build();
+    }
 
 }
