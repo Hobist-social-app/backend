@@ -42,7 +42,7 @@ public class SecurityConfig {
                         .requestMatchers("/login").permitAll()
                         .requestMatchers("/signup").permitAll()
                         .requestMatchers(HttpMethod.POST, "/email-verification").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/password-reset/request", "/password-reset").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/password-reset/request", "/password-reset/reset").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
