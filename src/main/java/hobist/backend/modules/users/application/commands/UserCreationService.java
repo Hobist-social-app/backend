@@ -46,7 +46,7 @@ public class UserCreationService {
 
         userRepository.save(user);
 
-       eventPublisher.publishEvent(new UserSignedUpEvent(user.getId().id(), Instant.now()));
+       eventPublisher.publishEvent(new UserSignedUpEvent(user.getId().id(), Instant.now()));// Creates default user prefrences (table in db)
 
         return new UserSignUpServiceResponseDto(user.getId().id()
                 ,user.getNickname().nickname()

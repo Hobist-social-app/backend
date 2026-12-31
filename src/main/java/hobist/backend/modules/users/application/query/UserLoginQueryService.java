@@ -17,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class UserLoginQueryService {
 
+
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
@@ -37,7 +38,7 @@ public class UserLoginQueryService {
                 () -> new ResourceNotFoundException("User not found")
         );
 
-        user.ensureAccountIsActive();
+        user.EnsureAccountIsActive();
 
        return new LoginUserDto(
                 user .getId().id()
