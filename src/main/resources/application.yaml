@@ -4,10 +4,10 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    properties:
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
-    mail:
+    properties:
+      mail:
         smtp:
           auth: true
           starttls:
@@ -39,3 +39,8 @@ jwt:
 
 frontend:
   address: ${FRONTEND_ADDRESS}
+  password-reset-link: "/password-reset"
+  email-verification-link: "/email-verification"
+
+onetimetoken:
+  expiration: 900

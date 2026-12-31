@@ -1,6 +1,6 @@
 package hobist.backend.users.application.commands;
 
-import hobist.backend.modules.users.application.commands.signup.UserCreationService;
+import hobist.backend.modules.users.application.commands.UserCreationService;
 import hobist.backend.modules.users.application.dtos.SignUpRequestDto;
 import hobist.backend.modules.users.domain.user.User;
 import hobist.backend.modules.users.domain.user.enums.Role;

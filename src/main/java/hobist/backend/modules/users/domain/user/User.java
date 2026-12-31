@@ -1,5 +1,6 @@
 package hobist.backend.modules.users.domain.user;
 
+import hobist.backend.modules.users.domain.user.Exceptions.EmailNotVerifiedException;
 import hobist.backend.modules.users.domain.user.Exceptions.UserBannedException;
 import hobist.backend.modules.users.domain.user.Exceptions.UserDeletedException;
 import hobist.backend.modules.users.domain.user.enums.Role;
@@ -69,6 +70,9 @@ public class User {
    @Column(name= "role", nullable = false)
    private Role role;
 
+   @Column(name = "email_verified",nullable = false)
+   private boolean emailVerified;
+
    public User(String nickname
                              ,String phone
                              ,String email
@@ -86,9 +90,20 @@ public class User {
       this.updatedAt =Instant.now();
       this.stateOfAccount=StateOfAccount.ACTIVE;
       this.role=Role.USER;
+      this.emailVerified=false;
+   }
+
+   public void markEmailVerified() {
+      refreshUpdatedAtAttribute();
+      this.emailVerified = true;
    }
 
    public void EnsureAccountIsActive() throws UserBannedException, UserDeletedException,NotImplementedException, IllegalStateException{
+
+      if(!this.emailVerified){
+         throw new EmailNotVerifiedException("Email not verified!",this.getEmail().email());
+      }
+
       switch (stateOfAccount){
          case ACTIVE -> {}
          case BANNED -> throw new UserBannedException("User is currently banned.");

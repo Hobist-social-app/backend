@@ -1,4 +1,4 @@
-package hobist.backend.modules.users.application.commands.signup;
+package hobist.backend.modules.users.application.commands;
 
 import hobist.backend.modules.users.application.dtos.UserSignUpServiceResponseDto;
 import hobist.backend.modules.users.domain.user.User;
@@ -10,16 +10,18 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.AbstractValidatingPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.time.Instant;
 
 
 @RequiredArgsConstructor
 @Service
+@Validated
 public class UserCreationService {
 
     private final UserRepository userRepository;
@@ -27,6 +29,7 @@ public class UserCreationService {
     private final AbstractValidatingPasswordEncoder passwordEncoder;
 
     @Transactional
+    @CacheEvict(value = "userId", key = "#result.email()")
     public UserSignUpServiceResponseDto signUp(@Valid @NotNull SignUpRequestDto dto) throws InvalidArgumentException {
 
 
