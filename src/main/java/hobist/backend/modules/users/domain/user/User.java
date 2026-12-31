@@ -20,7 +20,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
-import org.springframework.cache.annotation.CacheEvict;
 
 import java.time.Instant;
 
@@ -93,12 +92,18 @@ public class User {
       this.emailVerified=false;
    }
 
+   public void changePassword(String encodedPassword) {
+      ensureAccountIsActive();
+      this.passwordHash = new PasswordHash(encodedPassword);
+      refreshUpdatedAtAttribute();
+   }
+
    public void markEmailVerified() {
       refreshUpdatedAtAttribute();
       this.emailVerified = true;
    }
 
-   public void EnsureAccountIsActive() throws UserBannedException, UserDeletedException,NotImplementedException, IllegalStateException{
+   public void ensureAccountIsActive() throws UserBannedException, UserDeletedException,NotImplementedException, IllegalStateException{
 
       if(!this.emailVerified){
          throw new EmailNotVerifiedException("Email not verified!",this.getEmail().email());
@@ -125,7 +130,7 @@ public class User {
 
    // ToDo: add service for this method
    public void BanAccount(){
-      EnsureAccountIsActive();
+      ensureAccountIsActive();
 
       this.stateOfAccount=StateOfAccount.BANNED;
       this.deletedAt=Instant.now();

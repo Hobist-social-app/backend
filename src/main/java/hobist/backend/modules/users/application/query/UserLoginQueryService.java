@@ -8,7 +8,6 @@ import hobist.backend.shared.domain.exceptions.InvalidArgumentException;
 import hobist.backend.shared.domain.exceptions.ResourceNotFoundException;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -20,7 +19,6 @@ public class UserLoginQueryService {
 
     private final UserRepository userRepository;
 
-    @Cacheable(value="user",key="#identifier")//M.G: here can redundant user get stored if user is not consistent with his indentifier(email or nickname)
     @Transactional(readOnly = true)
     public LoginUserDto findByEmailOrNickname(@NotBlank String identifier)
             throws InvalidArgumentException,ResourceNotFoundException {
@@ -39,7 +37,7 @@ public class UserLoginQueryService {
                 () -> new ResourceNotFoundException("User not found")
         );
 
-        user.EnsureAccountIsActive();
+        user.ensureAccountIsActive();
 
        return new LoginUserDto(
                 user .getId().id()
