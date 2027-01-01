@@ -2,6 +2,7 @@ package hobist.backend.modules.authentication.presentation;
 
 import hobist.backend.modules.authentication.application.commands.PasswordResetService;
 import hobist.backend.modules.authentication.presentation.dtos.passwordreset.PasswordResetRequestDto;
+import hobist.backend.modules.authentication.presentation.dtos.passwordreset.PasswordResetConfirmationDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -23,5 +24,11 @@ public class PasswordResetController {
         passwordResetService.requestReset(request.email());
 
         return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody PasswordResetConfirmationDto request) {
+        passwordResetService.resetPassword(request.token(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 }

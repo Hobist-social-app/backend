@@ -93,6 +93,12 @@ public class User {
       this.emailVerified=false;
    }
 
+   public void changePassword(String encodedPassword) {
+      EnsureAccountIsActive();
+      this.passwordHash = new PasswordHash(encodedPassword);
+      refreshUpdatedAtAttribute();
+   }
+
    public void markEmailVerified() {
       refreshUpdatedAtAttribute();
       this.emailVerified = true;
